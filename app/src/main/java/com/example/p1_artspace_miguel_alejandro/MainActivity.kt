@@ -187,18 +187,3 @@ fun GalleryButton(
         Text(text = text, maxLines = 1)
     }
 }
-
-// Tres previews para comprobar a la vez: móvil, modo oscuro y tablet
-@Preview(showBackground = true, name = "Móvil")
-@Preview(
-    showBackground = true,
-    uiMode = Configuration.UI_MODE_NIGHT_YES,
-    name = "Oscuro"
-)
-@Preview(showBackground = true, device = Devices.TABLET, name = "Tablet")
-@Composable
-fun ArtSpaceAppPreview() {
-    P1_ArtSpace_Miguel_AlejandroTheme {
-        ArtSpaceApp()
-    }
-}
