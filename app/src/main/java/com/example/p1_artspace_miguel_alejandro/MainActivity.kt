@@ -1,9 +1,16 @@
+/*
+ * Práctica P1_ArtSpace
+ * Integrantes: NOMBRE 1, NOMBRE 2, NOMBRE 3
+ */
+
 package com.example.p1_artspace_miguel_alejandro
 
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +30,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-// TODO: cambia ArtSpaceTheme por el nombre del tema de tu proyecto (carpeta ui.theme)
 import com.example.p1_artspace_miguel_alejandro.ui.theme.P1_ArtSpace_Miguel_AlejandroTheme
 
 class MainActivity : ComponentActivity() {
@@ -49,16 +62,28 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/**
- * Pantalla completa. Estructura:
- * 1. Barra de título
- * 2. Foto
- * 3. Título (año) + "Imagen n/total"
- * 4. Botones
- */
+// Datos de cada foto: imagen (de res/drawable), título y año
+data class Photo(
+    @DrawableRes val image: Int,
+    val title: String,
+    val year: Int
+)
+
+// TODO: cambia R.drawable.foto_X por el nombre real de tus imágenes, y los títulos y años
+private val photos = listOf(
+    Photo(R.drawable.foto_1, "Lamborgini spider", 2020),
+    Photo(R.drawable.foto_2, "Porche 911 GT3", 2021),
+    Photo(R.drawable.foto_3, "Sanrivatti One", 2022),
+    Photo(R.drawable.foto_4, "Brabus 800 Coupe", 2023),
+    Photo(R.drawable.foto_5, "White Porsche 911 Gt3", 2024),
+    Photo(R.drawable.foto_6, "Ares S1", 2025)
+)
+
 @Composable
 fun ArtSpaceApp(modifier: Modifier = Modifier) {
-    // TODO: aquí irá el estado (índice de la imagen actual) y la lista de imágenes
+    // Índice de la foto actual (0 = primera). rememberSaveable lo conserva al girar la pantalla
+    var currentIndex by rememberSaveable { mutableIntStateOf(0) }
+    val photo = photos[currentIndex]
 
     Column(
         modifier = modifier
@@ -77,11 +102,27 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            PhotoSection(modifier = Modifier.weight(1f))
+            PhotoSection(
+                imageRes = photo.image,
+                description = photo.title,
+                modifier = Modifier.weight(1f)
+            )
             Spacer(modifier = Modifier.height(16.dp))
-            PhotoInfo()
+            PhotoInfo(
+                title = photo.title,
+                year = photo.year,
+                current = currentIndex + 1,
+                total = photos.size
+            )
             Spacer(modifier = Modifier.height(24.dp))
-            ButtonsRow()
+            ButtonsRow(
+                onFirst = { currentIndex = 0 },
+                // Recorrido cíclico: desde la primera, "Anterior" salta a la última
+                onPrevious = { currentIndex = (currentIndex - 1 + photos.size) % photos.size },
+                // Recorrido cíclico: desde la última, "Siguiente" vuelve a la primera
+                onNext = { currentIndex = (currentIndex + 1) % photos.size },
+                onLast = { currentIndex = photos.lastIndex }
+            )
         }
     }
 }
@@ -90,8 +131,10 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
 fun TitleBar(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "GALERÍA NOMBRE NOMBRE",
+            text = "GALERÍA MIGUEL ALEJANDRO",
             fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 2.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,20 +151,36 @@ fun TitleBar(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PhotoSection(modifier: Modifier = Modifier) {
+fun PhotoSection(
+    @DrawableRes imageRes: Int,
+    description: String,
+    modifier: Modifier = Modifier
+) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .border(2.dp, MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center
     ) {
-        // TODO: sustituir por Image(painter = painterResource(...), contentDescription = ...)
-        Text(text = "FOTO")
+        Image(
+            painter = painterResource(id = imageRes),
+            contentDescription = description,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp)
+        )
     }
 }
 
 @Composable
-fun PhotoInfo(modifier: Modifier = Modifier) {
+fun PhotoInfo(
+    title: String,
+    year: Int,
+    current: Int,
+    total: Int,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -129,47 +188,35 @@ fun PhotoInfo(modifier: Modifier = Modifier) {
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // TODO: título y año de la foto actual
         Text(
-            text = "Título de la foto (año)",
+            text = "$title ($year)",
             fontSize = 20.sp,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(4.dp))
-        // TODO: número de imagen actual / total
         Text(
-            text = "Imagen 1/6",
+            text = "Imagen $current/$total",
             fontSize = 14.sp
         )
     }
 }
 
 @Composable
-fun ButtonsRow(modifier: Modifier = Modifier) {
+fun ButtonsRow(
+    onFirst: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onLast: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        GalleryButton(
-            text = "Primera",
-            onClick = { /* TODO: ir a la primera imagen */ },
-            modifier = Modifier.weight(1f)
-        )
-        GalleryButton(
-            text = "Anterior",
-            onClick = { /* TODO: imagen anterior (cíclico) */ },
-            modifier = Modifier.weight(1f)
-        )
-        GalleryButton(
-            text = "Siguiente",
-            onClick = { /* TODO: imagen siguiente (cíclico) */ },
-            modifier = Modifier.weight(1f)
-        )
-        GalleryButton(
-            text = "Última",
-            onClick = { /* TODO: ir a la última imagen */ },
-            modifier = Modifier.weight(1f)
-        )
+        GalleryButton(text = "Primera", onClick = onFirst, modifier = Modifier.weight(1f))
+        GalleryButton(text = "Anterior", onClick = onPrevious, modifier = Modifier.weight(1f))
+        GalleryButton(text = "Siguiente", onClick = onNext, modifier = Modifier.weight(1f))
+        GalleryButton(text = "Última", onClick = onLast, modifier = Modifier.weight(1f))
     }
 }
 
