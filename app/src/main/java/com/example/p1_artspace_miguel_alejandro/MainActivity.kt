@@ -62,14 +62,17 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// Datos de cada foto: imagen (de res/drawable), título y año
+// Datos de cada foto. Data class sirve para agrupar valores que van juntos
+// @DrawableRes indica que "image" es el id de una imagen de res/drawable.
 data class Photo(
     @DrawableRes val image: Int,
     val title: String,
     val year: Int
 )
 
-// TODO: cambia R.drawable.foto_X por el nombre real de tus imágenes, y los títulos y años
+
+// Lista con todas las fotos de la galería.
+// El orden de la lista es el orden en el que se recorren
 private val photos = listOf(
     Photo(R.drawable.foto_1, "Lamborgini spider", 2020),
     Photo(R.drawable.foto_2, "Porche 911 GT3", 2021),
@@ -81,10 +84,18 @@ private val photos = listOf(
 
 @Composable
 fun ArtSpaceApp(modifier: Modifier = Modifier) {
-    // Índice de la foto actual (0 = primera). rememberSaveable lo conserva al girar la pantalla
-    var currentIndex by rememberSaveable { mutableIntStateOf(0) }
+    // ESTADO: posición de la foto actual en la lista (0 = primera).
+    // mutableIntStateOf: cuando su valor cambia, Compose vuelve a dibujar la pantalla.
+    // rememberSaveable: guarda el valor, así no se pierde al girar el móvil o al hacer otro movimiento sin querer.
+    // "by": permite leer y escribir currentIndex directamente sin .value.
+
+    var currentIndex by rememberSaveable {
+        mutableIntStateOf(0)
+    }
+
     val photo = photos[currentIndex]
 
+    // Columna principal: todo apilado en vertical
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -93,7 +104,7 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
     ) {
         TitleBar()
 
-        // widthIn(max = 600.dp): en tablet el contenido no se estira de lado a lado
+        // widthIn es porque en tablet el contenido no se estira de lado a lado
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -102,12 +113,14 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            //A partir de aqui se pone en toda la informacion que necesita la app
             PhotoSection(
                 imageRes = photo.image,
                 description = photo.title,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.height(16.dp))
+
             PhotoInfo(
                 title = photo.title,
                 year = photo.year,
@@ -115,11 +128,20 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
                 total = photos.size
             )
             Spacer(modifier = Modifier.height(24.dp))
+
             ButtonsRow(
                 onFirst = { currentIndex = 0 },
-                // Recorrido cíclico: desde la primera, "Anterior" salta a la última
+                // Para hacer el recorrido que sea ciclico, se busca el resto de la posicion actual con el
+                // tamaño total, asi cuando llega a 6, el resto es 0 (primera pos) y cuando sea 1, será 5
+                // (la ultima pos contando desde 0)
+                // Otra manera:
+                // onNext = {
+                //    currentIndex = if (currentIndex == photos.lastIndex) 0 else currentIndex + 1
+                //},
+                //onPrevious = {
+                //    currentIndex = if (currentIndex == 0) photos.lastIndex else currentIndex - 1
+                //}
                 onPrevious = { currentIndex = (currentIndex - 1 + photos.size) % photos.size },
-                // Recorrido cíclico: desde la última, "Siguiente" vuelve a la primera
                 onNext = { currentIndex = (currentIndex + 1) % photos.size },
                 onLast = { currentIndex = photos.lastIndex }
             )
@@ -127,6 +149,7 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
     }
 }
 
+//Barra de título: un texto centrado con una línea de color debajo.
 @Composable
 fun TitleBar(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -144,12 +167,13 @@ fun TitleBar(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(2.dp)
+                .height(5.dp)
                 .background(MaterialTheme.colorScheme.tertiary)
         )
     }
 }
 
+// Recuadro con la foto. Recibe la imagen y su descripción desde fuera. No guarda estado
 @Composable
 fun PhotoSection(
     @DrawableRes imageRes: Int,
@@ -173,6 +197,7 @@ fun PhotoSection(
     }
 }
 
+// Recuadro con el título de la foto, el año y el contador "Imagen n/total".
 @Composable
 fun PhotoInfo(
     title: String,
@@ -201,6 +226,9 @@ fun PhotoInfo(
     }
 }
 
+
+// Fila con los 4 botones.
+// Así, la lógica está en un solo sitio y esta función solo se ocupa del aspecto. Más limpio, vamos
 @Composable
 fun ButtonsRow(
     onFirst: () -> Unit,
@@ -220,6 +248,8 @@ fun ButtonsRow(
     }
 }
 
+// Botón reutilizable: se usa 4 veces cambiando solo el texto y la acción. Misma logica que con el
+// carrusel de fotos
 @Composable
 fun GalleryButton(
     text: String,
