@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">P1_ArtSpace_Miguel_Alejandro</string>
+    <string name="lamborgini_spider">Lamborgini spider</string>
+    <string name="galer_a_miguel_alejandro">GALERÍA MIGUEL ALEJANDRO</string>
+    <string name="porche_911_gt3">Porche 911 GT3</string>
+    <string name="sanrivatti_one">Sanrivatti One</string>
+    <string name="brabus_800_coupe">Brabus 800 Coupe</string>
+    <string name="white_porsche_911_gt3">White Porsche 911 Gt3</string>
+    <string name="ares_s1">Ares S1</string>
+    <string name="primeraBoton">Primera</string>
+    <string name="anteriorBoton">Anterior</string>
+    <string name="siguienteBoton">Siguiente</string>
+    <string name="ultimaBoton">Última</string>
 </resources>

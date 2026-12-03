@@ -1,11 +1,10 @@
 /*
- * Práctica P1_ArtSpace
- * Integrantes: NOMBRE 1, NOMBRE 2, NOMBRE 3
+ * Práctica P2_ArtSpace
+ * Integrantes: Alejandro Aranda, Miguel Sanguña
  */
 
 package com.example.p1_artspace_miguel_alejandro
 
-import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -38,10 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.p1_artspace_miguel_alejandro.ui.theme.P1_ArtSpace_Miguel_AlejandroTheme
@@ -66,20 +64,20 @@ class MainActivity : ComponentActivity() {
 // @DrawableRes indica que "image" es el id de una imagen de res/drawable.
 data class Photo(
     @DrawableRes val image: Int,
-    val title: String,
-    val year: Int
+    val title: Int,
+    val year: Int,
 )
 
 
 // Lista con todas las fotos de la galería.
 // El orden de la lista es el orden en el que se recorren
 private val photos = listOf(
-    Photo(R.drawable.foto_1, "Lamborgini spider", 2020),
-    Photo(R.drawable.foto_2, "Porche 911 GT3", 2021),
-    Photo(R.drawable.foto_3, "Sanrivatti One", 2022),
-    Photo(R.drawable.foto_4, "Brabus 800 Coupe", 2023),
-    Photo(R.drawable.foto_5, "White Porsche 911 Gt3", 2024),
-    Photo(R.drawable.foto_6, "Ares S1", 2025)
+    Photo(R.drawable.foto_1, R.string.lamborgini_spider, 2020),
+    Photo(R.drawable.foto_2, R.string.porche_911_gt3, 2021),
+    Photo(R.drawable.foto_3, R.string.sanrivatti_one, 2022),
+    Photo(R.drawable.foto_4, R.string.brabus_800_coupe, 2023),
+    Photo(R.drawable.foto_5, R.string.white_porsche_911_gt3, 2024),
+    Photo(R.drawable.foto_6, R.string.ares_s1, 2025)
 )
 
 @Composable
@@ -116,13 +114,13 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
             //A partir de aqui se pone en toda la informacion que necesita la app
             PhotoSection(
                 imageRes = photo.image,
-                description = photo.title,
+                description = stringResource(photo.title),
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.height(16.dp))
 
             PhotoInfo(
-                title = photo.title,
+                title = stringResource(photo.title),
                 year = photo.year,
                 current = currentIndex + 1,
                 total = photos.size
@@ -154,7 +152,7 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
 fun TitleBar(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "GALERÍA MIGUEL ALEJANDRO",
+            text = stringResource(R.string.galer_a_miguel_alejandro),
             fontSize = 20.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 2.sp,
@@ -241,10 +239,10 @@ fun ButtonsRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        GalleryButton(text = "Primera", onClick = onFirst, modifier = Modifier.weight(1f))
-        GalleryButton(text = "Anterior", onClick = onPrevious, modifier = Modifier.weight(1f))
-        GalleryButton(text = "Siguiente", onClick = onNext, modifier = Modifier.weight(1f))
-        GalleryButton(text = "Última", onClick = onLast, modifier = Modifier.weight(1f))
+        GalleryButton(text = stringResource(R.string.primeraBoton), onClick = onFirst, modifier = Modifier.weight(1f))
+        GalleryButton(text = stringResource(R.string.anteriorBoton), onClick = onPrevious, modifier = Modifier.weight(1f))
+        GalleryButton(text = stringResource(R.string.siguienteBoton), onClick = onNext, modifier = Modifier.weight(1f))
+        GalleryButton(text = stringResource(R.string.ultimaBoton), onClick = onLast, modifier = Modifier.weight(1f))
     }
 }
 
