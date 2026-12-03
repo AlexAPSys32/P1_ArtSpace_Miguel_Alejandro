@@ -9,6 +9,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,8 +25,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +37,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -155,7 +159,7 @@ fun TitleBar(modifier: Modifier = Modifier) {
             text = stringResource(R.string.galer_a_miguel_alejandro),
             fontSize = 20.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 2.sp,
+            letterSpacing = 4.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -178,10 +182,13 @@ fun PhotoSection(
     description: String,
     modifier: Modifier = Modifier
 ) {
+    val shape = RoundedCornerShape(16.dp)
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .border(2.dp, MaterialTheme.colorScheme.primary),
+            .clip(shape)
+            .border(2.dp, MaterialTheme.colorScheme.primary, shape),
         contentAlignment = Alignment.Center
     ) {
         Image(
@@ -204,10 +211,13 @@ fun PhotoInfo(
     total: Int,
     modifier: Modifier = Modifier
 ) {
+    val shape = RoundedCornerShape(16.dp)
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .border(2.dp, MaterialTheme.colorScheme.primary)
+            .clip(shape)
+            .border(2.dp, MaterialTheme.colorScheme.primary, shape)
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -254,11 +264,13 @@ fun GalleryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Button(
+    OutlinedButton(
         onClick = onClick,
+        border = BorderStroke(1.5.dp, Color(0xFFC9A961)),
+        shape = RoundedCornerShape(16.dp),
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 4.dp)
     ) {
-        Text(text = text, maxLines = 1)
+        Text(text = text, maxLines = 1, fontWeight = FontWeight.SemiBold)
     }
 }
