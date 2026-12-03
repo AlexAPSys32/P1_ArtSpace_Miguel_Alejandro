@@ -23,6 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -30,7 +32,8 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-// TODO: cambia ArtSpaceTheme por el nombre del tema de tu proyecto (carpeta ui.theme)
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.example.p1_artspace_miguel_alejandro.ui.theme.P1_ArtSpace_Miguel_AlejandroTheme
 
 class MainActivity : ComponentActivity() {
@@ -58,6 +61,7 @@ class MainActivity : ComponentActivity() {
  */
 @Composable
 fun ArtSpaceApp(modifier: Modifier = Modifier) {
+    var posicion by remember { mutableStateOf(0) }
     // TODO: aquí irá el estado (índice de la imagen actual) y la lista de imágenes
 
     Column(
@@ -145,38 +149,44 @@ fun PhotoInfo(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ButtonsRow(modifier: Modifier = Modifier) {
+fun ButtonsRow(modifier: Modifier = Modifier, posMod: Int) {
+    var sig: Int = posMod
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         GalleryButton(
             text = "Primera",
-            onClick = { /* TODO: ir a la primera imagen */ },
+            onClick = {0},
             modifier = Modifier.weight(1f)
         )
         GalleryButton(
             text = "Anterior",
-            onClick = { /* TODO: imagen anterior (cíclico) */ },
+            onClick = {sig--},
             modifier = Modifier.weight(1f)
         )
         GalleryButton(
             text = "Siguiente",
-            onClick = { /* TODO: imagen siguiente (cíclico) */ },
+            onClick = {sig++},
             modifier = Modifier.weight(1f)
         )
         GalleryButton(
             text = "Última",
-            onClick = { /* TODO: ir a la última imagen */ },
+            onClick = {5},
             modifier = Modifier.weight(1f)
         )
     }
 }
 
+fun movimiento(posicion: Int, decision: Boolean) {
+
+}
+
 @Composable
 fun GalleryButton(
     text: String,
-    onClick: () -> Unit,
+    onClick: () -> Int,
     modifier: Modifier = Modifier
 ) {
     Button(
