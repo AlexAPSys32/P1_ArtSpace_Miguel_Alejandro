@@ -218,7 +218,7 @@ fun PhotoInfo(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Imagen $current/$total",
+            text = stringResource(R.string.imagen, current, total),
             fontSize = 14.sp
         )
     }
