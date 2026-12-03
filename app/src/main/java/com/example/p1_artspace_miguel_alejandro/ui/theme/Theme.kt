@@ -9,35 +9,34 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Color(0xFFC9A961),
+    onPrimary = Color(0xFF1A1A1D),
+    tertiary = Color(0xFFE6D3A3),
+    background = Color(0xFF0E0E10),
+    onBackground = Color(0xFFF2F2F2),
+    surface = Color(0xFF1A1A1D),
+    onSurface = Color(0xFFF2F2F2)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = Color(0xFF8A6D2F),
     onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiary = Color(0xFFC9A961),
+    background = Color(0xFFF7F5F0),
+    onBackground = Color(0xFF1A1A1D),
+    surface = Color.White,
+    onSurface = Color(0xFF1A1A1D)
 )
 
 @Composable
 fun P1_ArtSpace_Miguel_AlejandroTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false, //Se cambio a false porque si no lo ignora (en android 12+)
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

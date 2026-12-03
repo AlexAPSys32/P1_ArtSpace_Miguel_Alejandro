@@ -1,9 +1,16 @@
+/*
+ * Práctica P1_ArtSpace
+ * Integrantes: NOMBRE 1, NOMBRE 2, NOMBRE 3
+ */
+
 package com.example.p1_artspace_miguel_alejandro
 
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,17 +30,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import com.example.p1_artspace_miguel_alejandro.ui.theme.P1_ArtSpace_Miguel_AlejandroTheme
 
 class MainActivity : ComponentActivity() {
@@ -52,18 +62,40 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/**
- * Pantalla completa. Estructura:
- * 1. Barra de título
- * 2. Foto
- * 3. Título (año) + "Imagen n/total"
- * 4. Botones
- */
+// Datos de cada foto. Data class sirve para agrupar valores que van juntos
+// @DrawableRes indica que "image" es el id de una imagen de res/drawable.
+data class Photo(
+    @DrawableRes val image: Int,
+    val title: String,
+    val year: Int
+)
+
+
+// Lista con todas las fotos de la galería.
+// El orden de la lista es el orden en el que se recorren
+private val photos = listOf(
+    Photo(R.drawable.foto_1, "Lamborgini spider", 2020),
+    Photo(R.drawable.foto_2, "Porche 911 GT3", 2021),
+    Photo(R.drawable.foto_3, "Sanrivatti One", 2022),
+    Photo(R.drawable.foto_4, "Brabus 800 Coupe", 2023),
+    Photo(R.drawable.foto_5, "White Porsche 911 Gt3", 2024),
+    Photo(R.drawable.foto_6, "Ares S1", 2025)
+)
+
 @Composable
 fun ArtSpaceApp(modifier: Modifier = Modifier) {
-    var posicion by remember { mutableStateOf(0) }
-    // TODO: aquí irá el estado (índice de la imagen actual) y la lista de imágenes
+    // ESTADO: posición de la foto actual en la lista (0 = primera).
+    // mutableIntStateOf: cuando su valor cambia, Compose vuelve a dibujar la pantalla.
+    // rememberSaveable: guarda el valor, así no se pierde al girar el móvil o al hacer otro movimiento sin querer.
+    // "by": permite leer y escribir currentIndex directamente sin .value.
 
+    var currentIndex by rememberSaveable {
+        mutableIntStateOf(0)
+    }
+
+    val photo = photos[currentIndex]
+
+    // Columna principal: todo apilado en vertical
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -72,7 +104,7 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
     ) {
         TitleBar()
 
-        // widthIn(max = 600.dp): en tablet el contenido no se estira de lado a lado
+        // widthIn es porque en tablet el contenido no se estira de lado a lado
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -81,21 +113,51 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            PhotoSection(modifier = Modifier.weight(1f))
+            //A partir de aqui se pone en toda la informacion que necesita la app
+            PhotoSection(
+                imageRes = photo.image,
+                description = photo.title,
+                modifier = Modifier.weight(1f)
+            )
             Spacer(modifier = Modifier.height(16.dp))
-            PhotoInfo()
+
+            PhotoInfo(
+                title = photo.title,
+                year = photo.year,
+                current = currentIndex + 1,
+                total = photos.size
+            )
             Spacer(modifier = Modifier.height(24.dp))
-            ButtonsRow()
+
+            ButtonsRow(
+                onFirst = { currentIndex = 0 },
+                // Para hacer el recorrido que sea ciclico, se busca el resto de la posicion actual con el
+                // tamaño total, asi cuando llega a 6, el resto es 0 (primera pos) y cuando sea 1, será 5
+                // (la ultima pos contando desde 0)
+                // Otra manera:
+                // onNext = {
+                //    currentIndex = if (currentIndex == photos.lastIndex) 0 else currentIndex + 1
+                //},
+                //onPrevious = {
+                //    currentIndex = if (currentIndex == 0) photos.lastIndex else currentIndex - 1
+                //}
+                onPrevious = { currentIndex = (currentIndex - 1 + photos.size) % photos.size },
+                onNext = { currentIndex = (currentIndex + 1) % photos.size },
+                onLast = { currentIndex = photos.lastIndex }
+            )
         }
     }
 }
 
+//Barra de título: un texto centrado con una línea de color debajo.
 @Composable
 fun TitleBar(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "GALERÍA NOMBRE NOMBRE",
+            text = "GALERÍA MIGUEL ALEJANDRO",
             fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 2.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -105,27 +167,45 @@ fun TitleBar(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(2.dp)
+                .height(5.dp)
                 .background(MaterialTheme.colorScheme.tertiary)
         )
     }
 }
 
+// Recuadro con la foto. Recibe la imagen y su descripción desde fuera. No guarda estado
 @Composable
-fun PhotoSection(modifier: Modifier = Modifier) {
+fun PhotoSection(
+    @DrawableRes imageRes: Int,
+    description: String,
+    modifier: Modifier = Modifier
+) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .border(2.dp, MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center
     ) {
-        // TODO: sustituir por Image(painter = painterResource(...), contentDescription = ...)
-        Text(text = "FOTO")
+        Image(
+            painter = painterResource(id = imageRes),
+            contentDescription = description,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp)
+        )
     }
 }
 
+// Recuadro con el título de la foto, el año y el contador "Imagen n/total".
 @Composable
-fun PhotoInfo(modifier: Modifier = Modifier) {
+fun PhotoInfo(
+    title: String,
+    year: Int,
+    current: Int,
+    total: Int,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -133,60 +213,47 @@ fun PhotoInfo(modifier: Modifier = Modifier) {
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // TODO: título y año de la foto actual
         Text(
-            text = "Título de la foto (año)",
+            text = "$title ($year)",
             fontSize = 20.sp,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(4.dp))
-        // TODO: número de imagen actual / total
         Text(
-            text = "Imagen 1/6",
+            text = "Imagen $current/$total",
             fontSize = 14.sp
         )
     }
 }
 
-@Composable
-fun ButtonsRow(modifier: Modifier = Modifier, posMod: Int) {
-    var sig: Int = posMod
 
+// Fila con los 4 botones.
+// Así, la lógica está en un solo sitio y esta función solo se ocupa del aspecto. Más limpio, vamos
+@Composable
+fun ButtonsRow(
+    onFirst: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onLast: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        GalleryButton(
-            text = "Primera",
-            onClick = {0},
-            modifier = Modifier.weight(1f)
-        )
-        GalleryButton(
-            text = "Anterior",
-            onClick = {sig--},
-            modifier = Modifier.weight(1f)
-        )
-        GalleryButton(
-            text = "Siguiente",
-            onClick = {sig++},
-            modifier = Modifier.weight(1f)
-        )
-        GalleryButton(
-            text = "Última",
-            onClick = {5},
-            modifier = Modifier.weight(1f)
-        )
+        GalleryButton(text = "Primera", onClick = onFirst, modifier = Modifier.weight(1f))
+        GalleryButton(text = "Anterior", onClick = onPrevious, modifier = Modifier.weight(1f))
+        GalleryButton(text = "Siguiente", onClick = onNext, modifier = Modifier.weight(1f))
+        GalleryButton(text = "Última", onClick = onLast, modifier = Modifier.weight(1f))
     }
 }
 
-fun movimiento(posicion: Int, decision: Boolean) {
-
-}
-
+// Botón reutilizable: se usa 4 veces cambiando solo el texto y la acción. Misma logica que con el
+// carrusel de fotos
 @Composable
 fun GalleryButton(
     text: String,
-    onClick: () -> Int,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Button(
