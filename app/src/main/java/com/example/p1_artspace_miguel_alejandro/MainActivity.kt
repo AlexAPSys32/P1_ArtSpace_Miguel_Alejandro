@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -38,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -170,7 +172,7 @@ fun TitleBar(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(5.dp)
-                .background(MaterialTheme.colorScheme.tertiary)
+                .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.90f))
         )
     }
 }
@@ -187,17 +189,18 @@ fun PhotoSection(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .border(2.dp, MaterialTheme.colorScheme.primary, shape),
+            .clip(shape),
         contentAlignment = Alignment.Center
     ) {
         Image(
             painter = painterResource(id = imageRes),
             contentDescription = description,
-            contentScale = ContentScale.Fit,
+            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
+                .clip(shape)
+                .border(1.dp, MaterialTheme.colorScheme.primary, shape)
         )
     }
 }
@@ -217,18 +220,28 @@ fun PhotoInfo(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(2.dp, MaterialTheme.colorScheme.primary, shape)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                    )
+                )
+            )
+            .border(1.dp, MaterialTheme.colorScheme.primary, shape)
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "$title ($year)",
             fontSize = 20.sp,
+            fontWeight = FontWeight.Normal,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.imagen, current, total),
+            fontWeight = FontWeight.Normal,
             fontSize = 14.sp
         )
     }
@@ -264,9 +277,8 @@ fun GalleryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    OutlinedButton(
+    Button(
         onClick = onClick,
-        border = BorderStroke(1.5.dp, Color(0xFFC9A961)),
         shape = RoundedCornerShape(16.dp),
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 4.dp)
