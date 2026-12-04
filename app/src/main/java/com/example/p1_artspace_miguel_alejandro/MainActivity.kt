@@ -156,7 +156,15 @@ fun ArtSpaceApp(modifier: Modifier = Modifier) {
 //Barra de título: un texto centrado con una línea de color debajo.
 @Composable
 fun TitleBar(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth()
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    MaterialTheme.colorScheme.background,
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                )
+            )
+        )) {
         Text(
             text = stringResource(R.string.galer_a_miguel_alejandro),
             fontSize = 20.sp,
@@ -221,10 +229,10 @@ fun PhotoInfo(
             .fillMaxWidth()
             .clip(shape)
             .background(
-                Brush.horizontalGradient(
+                Brush.verticalGradient(
                     listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                        MaterialTheme.colorScheme.background
                     )
                 )
             )
